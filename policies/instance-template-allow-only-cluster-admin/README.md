@@ -75,19 +75,20 @@ Como o `AdmissionReview` enviado ao webhook do Gatekeeper contém apenas `userna
 │       │   ├── config.yaml                  # Sincronização de ClusterRoleBinding no cache do Gatekeeper
 │       │   ├── constrainttemplate.yaml      # Definição da política em Rego v0
 │       │   └── constraint.yaml              # Aplicação da política em modo deny (scoped)
-│       └── tests
-│           ├── samples
-│           │   ├── allow-create-admin-group.yaml    # Liberação para grupo cluster-admin
-│           │   ├── allow-create-admin-sa.yaml       # Liberação para ServiceAccount cluster-admin
-│           │   ├── allow-create-admin-user.yaml     # Liberação para usuário cluster-admin
-│           │   ├── allow-create-system-masters.yaml # Liberação para system:masters
-│           │   ├── allow-update-ocp-controller.yaml # Liberação para openshift-controller-manager
-│           │   ├── allow-update-status.yaml         # Liberação para subresource /status
-│           │   ├── deny-create-gtkeeper.yaml        # Bloqueio CREATE para usuário comum
-│           │   ├── deny-delete-gtkeeper.yaml        # Bloqueio DELETE para usuário comum
-│           │   ├── deny-update-gtkeeper.yaml        # Bloqueio UPDATE para usuário comum
-│           │   └── inventor-crb.yaml                # Mock de ClusterRoleBinding (cluster-admin)
-│           └── suite.yaml                   # Suíte de testes unitários para o gator
+│       ├── tests
+│       |   ├── samples
+│       |   │   ├── allow-create-admin-group.yaml    # Liberação para grupo cluster-admin
+│       |   │   ├── allow-create-admin-sa.yaml       # Liberação para ServiceAccount cluster-admin
+│       |   │   ├── allow-create-admin-user.yaml     # Liberação para usuário cluster-admin
+│       |   │   ├── allow-create-system-masters.yaml # Liberação para system:masters
+│       |   │   ├── allow-update-ocp-controller.yaml # Liberação para openshift-controller-manager
+│       |   │   ├── allow-update-status.yaml         # Liberação para subresource /status
+│       |   │   ├── deny-create-gtkeeper.yaml        # Bloqueio CREATE para usuário comum
+│       |   │   ├── deny-delete-gtkeeper.yaml        # Bloqueio DELETE para usuário comum
+│       |   │   ├── deny-update-gtkeeper.yaml        # Bloqueio UPDATE para usuário comum
+│       |   │   └── inventor-crb.yaml                # Mock de ClusterRoleBinding (cluster-admin)
+│       |   └── suite.yaml                   # Suíte de testes unitários para o gator
+|       └── README.md
 └── README.md
 ```
 
