@@ -8,7 +8,7 @@ Esta política do OPA Gatekeeper bloqueia operações de criação (`CREATE`), e
 
 ---
 
-## Como funciona
+## Como funciona?
 
 Como o `AdmissionReview` enviado ao webhook do Gatekeeper contém apenas `username` e `groups` (sem as roles de RBAC), a política usa **Referential Constraints**:
 
