@@ -19,11 +19,49 @@ Como o `AdmissionReview` enviado ao webhook do Gatekeeper contém apenas `userna
    * A atualização for no subresource `/status`; **ou**
    * A requisição vier de uma `ServiceAccount` do `openshift-controller-manager` (necessário para reconciliação e remoção de `finalizers` pelo próprio OpenShift).
 3. **Aplicação (`Constraint`):** Usa `enforcementAction: scoped` direcionado exclusivamente para `validation.gatekeeper.sh`, `audit.gatekeeper.sh` e `gator.gatekeeper.sh`. Isso evita erros de geração de `ValidatingAdmissionPolicyBinding` em clusters OCP sem a API de VAP habilitada e garante a execução dos testes locais com o `gator`.
-
-> **Alerta de Compatibilidade (OPA Gatekeeper)**
+---
+> **ALERTA - Compatibilidade (OPA Gatekeeper)**
 > * **Versão mínima recomendada:** Gatekeeper **v3.6.0+** (Rego v0 puro + `templates.gatekeeper.sh/v1`).
 > * **Gatekeeper v3.19+ / v3.21:** Totalmente compatível. O uso de `scopedEnforcementActions` na `Constraint` evita avisos de `ValidatingAdmissionPolicyBinding` no `gatekeeper-audit`.
 > * **Nota sobre o `Config` com Gatekeeper Operator:** Em clusters gerenciados pelo Gatekeeper Operator, o objeto `Config` possui `ownerReferences` do Operator. Ao atualizar a sincronização, prefira `oc patch` (conforme instruído abaixo) para não sobrescrever `spec.match.excludedNamespaces`.
+---
+> **ALERTA — Verbos interceptados pelo `ValidatingWebhook` (`CREATE`, `UPDATE` e `DELETE`)**
+>
+> Para que esta política bloqueie efetivamente todas as operações de escrita em `TemplateInstance`, o `ValidatingWebhookConfiguration` do Gatekeeper **precisa estar configurado para interceptar `CREATE`, `UPDATE` e `DELETE`**.
+>
+> Caso algum desses verbos não esteja habilitado no webhook (por exemplo, se o cluster interceptar apenas `CREATE` e `UPDATE`), qualquer requisição usando o verbo ausente **não será enviada ao Gatekeeper** e passará sem validação.
+>
+> ### 1. Verifique os verbos ativos atualmente
+> ```bash
+> oc get validatingwebhookconfiguration gatekeeper-validating-webhook-configuration \
+>   -o jsonpath='{range .webhooks[*]}{.name}: {.rules[*].operations}{"\n"}{end}'
+> ```
+>
+> ### 2. Aplique o patch na configuração do Gatekeeper (via Gatekeeper Operator)
+> Se algum dos verbos (`CREATE`, `UPDATE`, `DELETE`) estiver ausente, aplique o patch no recurso **`Gatekeeper`** (não edite o `ValidatingWebhookConfiguration` diretamente, pois o Operator reverte alterações manuais):
+>
+> ```bash
+> oc patch gatekeeper gatekeeper --type='merge' -p '{
+>   "spec": {
+>     "webhook": {
+>       "operations": [
+>         "CREATE",
+>         "UPDATE",
+>         "DELETE"
+>       ]
+>     }
+>   }
+> }'
+> ```
+> *(Caso o seu cluster também utilize o verbo `CONNECT` em outras políticas, mantenha `"CONNECT"` na lista acima. Você pode conferir a configuração atual antes do patch com `oc get gatekeeper gatekeeper -o jsonpath='{.spec.webhook.operations}'`.)*
+>
+> ### 3. Valide se o Operator atualizou o webhook
+> Aguarde alguns segundos para a reconciliação e repita o comando de verificação:
+> ```bash
+> oc get validatingwebhookconfiguration gatekeeper-validating-webhook-configuration \
+>   -o jsonpath='{range .webhooks[*]}{.name}: {.rules[*].operations}{"\n"}{end}'
+> ```
+> *Resultado esperado:* `validation.gatekeeper.sh` exibindo `["CREATE","UPDATE","DELETE"]` (ou `["*"]`).
 
 ---
 
