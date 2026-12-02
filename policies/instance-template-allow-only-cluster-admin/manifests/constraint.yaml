@@ -1,4 +1,3 @@
-
 apiVersion: constraints.gatekeeper.sh/v1beta1
 kind: OcpRestrictTemplateInstance
 metadata:
@@ -15,3 +14,7 @@ spec:
     kinds:
       - apiGroups: ["template.openshift.io"]
         kinds: ["TemplateInstance"]
+  parameters:
+    exemptUsers:
+      - "usuario-excecao"
+      # - "system:serviceaccount:meu-ns:minha-sa"

@@ -64,3 +64,21 @@ tests:
           - samples/inventory-crb.yaml
         assertions:
           - violations: no
+      - name: allow-create-exempt-user
+        object: samples/allow-create-exempt-user.yaml
+        inventory:
+          - samples/inventory-crb.yaml
+        assertions:
+          - violations: no
+      - name: allow-update-exempt-user
+        object: samples/allow-update-exempt-user.yaml
+        inventory:
+          - samples/inventory-crb.yaml
+        assertions:
+          - violations: no
+      - name: allow-delete-exempt-user
+        object: samples/allow-delete-exempt-user.yaml
+        inventory:
+          - samples/inventory-crb.yaml
+        assertions:
+          - violations: no

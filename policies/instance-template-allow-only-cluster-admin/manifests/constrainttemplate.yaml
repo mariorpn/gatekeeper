@@ -7,6 +7,15 @@ spec:
     spec:
       names:
         kind: OcpRestrictTemplateInstance
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            exemptUsers:
+              description: "Lista opcional de usuários (ou ServiceAccounts) liberados para manipular TemplateInstance sem possuir cluster-admin."
+              type: array
+              items:
+                type: string
   targets:
     - target: admission.k8s.gatekeeper.sh
       rego: |
@@ -18,6 +27,7 @@ spec:
           not is_status_subresource
           not is_cluster_admin
           not is_openshift_template_controller
+          not is_exempt_user
           msg := sprintf(
             "Acesso negado: o usuário '%v' não possui a role 'cluster-admin' para manipular recursos TemplateInstance (operação: %v).",
             [input.review.userInfo.username, input.review.operation],
@@ -29,12 +39,17 @@ spec:
           ops[input.review.operation]
         }
 
+        # Libera usuários explicitamente listados em spec.parameters.exemptUsers
+        is_exempt_user {
+          input.parameters.exemptUsers[_] == input.review.userInfo.username
+        }
+
         # Libera atualizações apenas no subresource /status
         is_status_subresource {
           input.review.subResource == "status"
         }
 
-        # Libera os controladores internos do OCP (ex: template-instance-controller e finalizer)
+        # Libera os controladores internos do OCP (ex: template-instance-controller e finalizers)
         is_openshift_template_controller {
           startswith(input.review.userInfo.username, "system:serviceaccount:openshift-controller-manager:")
         }
